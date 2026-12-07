@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arte Sacro Mayorista | Catálogo de Figuras Religiosas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (Solemn Serif) & Plus Jakarta Sans (Clean UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF8F5',
+                        ivoryDark: '#F2EDE4',
+                        goldAged: '#B8860B',
+                        goldBright: '#D4AF37',
+                        burgundy: '#5E1914',
+                        burgundyDark: '#43100C',
+                        marianBlue: '#1B365D',
+                        marianDark: '#12243F',
+                        charcoal: '#2C2623'
+                    },
+                    fontFamily: {
+                        serif: ['Cinzel', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-ivory text-charcoal font-sans antialiased selection:bg-goldAged selection:text-white flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-burgundy text-ivory text-xs sm:text-sm py-2 px-4 text-center border-b border-goldAged/40">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
+            <span class="flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-crown text-goldBright"></i>
+                <span id="header-announcement">Venta directa de taller al por mayor • Envíos seguros a todo el país</span>
+            </span>
+            <div class="flex items-center gap-4">
+                <span id="sync-status-badge" class="items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-goldBright inline-flex">
+                    <i class="fa-solid fa-cloud-check"></i>
+                    <span>Catálogo en vivo</span>
+                </span>
+                <button onclick="openDirectWhatsAppGeneral()" class="hover:text-goldBright transition flex items-center gap-1.5 underline underline-offset-2">
+                    <i class="fa-brands fa-whatsapp text-green-400"></i>
+                    <span>Asesoría Mayorista</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Sticky Header -->
+    <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-goldAged/25 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Brand Identity -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-burgundy to-marianBlue flex items-center justify-center text-goldBright shadow-md border border-goldAged/50 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-cross text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="store-title" class="font-serif font-bold text-lg sm:text-xl text-burgundy tracking-wide leading-tight">ARTE SACRO MAYORISTA</h1>
+                    <p class="text-[11px] sm:text-xs text-goldAged font-semibold tracking-widest uppercase">
+                        Imaginería &amp; Talleres Religiosos
+                    </p>
+                </div>
+            </a>
+
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4">
+                <div class="relative w-full">
+                    <input type="text" id="search-input-desktop" oninput="handleSearch(this.value)" placeholder="Buscar virgen, santo, material, altura..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-goldAged/30 focus:border-goldAged focus:ring-2 focus:ring-goldAged/20 outline-none text-sm transition shadow-inner">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-goldAged"></i>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button onclick="toggleCartDrawer(true)" class="relative flex items-center gap-2.5 bg-marianBlue hover:bg-marianDark text-white px-4 py-2.5 rounded-xl font-medium text-sm shadow-md transition active:scale-95 border border-goldBright/30">
+                    <i class="fa-solid fa-clipboard-list text-goldBright text-base"></i>
+                    <span class="hidden sm:inline">Cotización</span>
+                    <span id="cart-badge" class="bg-goldBright text-marianDark font-bold text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative w-full">
+                <input type="text" id="search-input-mobile" oninput="handleSearch(this.value)" placeholder="Buscar figura religiosa, material..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-goldAged/30 focus:border-goldAged outline-none text-sm">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-goldAged"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative bg-gradient-to-br from-marianBlue via-marianDark to-burgundy text-ivory overflow-hidden border-b-4 border-goldAged">
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="sacred-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                        <path d="M30 10 L30 50 M15 25 L45 25" stroke="#D4AF37" stroke-width="1.5" fill="none"></path>
+                        <circle cx="30" cy="25" r="18" stroke="#D4AF37" stroke-width="0.8" fill="none"></circle>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#sacred-grid)"></rect>
+            </svg>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 flex flex-col lg:flex-row items-center justify-between gap-10">
+            <div class="max-w-2xl text-center lg:text-left space-y-5">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-goldBright/40 text-goldBright text-xs font-semibold tracking-wider uppercase">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Catálogo Exclusivo para Distribuidores y Santerías</span>
+                </div>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
+                    Arte Religioso con Acabados <span class="text-goldBright">Artesanales</span> al Por Mayor
+                </h2>
+                <p id="hero-welcome-msg" class="text-ivory/85 text-base sm:text-lg leading-relaxed">Abastece tu librería, parroquia o tienda religiosa con piezas de resina fina, fibra de vidrio y polvo de alabastro pintadas a mano. Selecciona las cantidades por referencia y envía tu orden directa a nuestro WhatsApp de fábrica.</p>
+                <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                    <a href="#catalogo" class="px-6 py-3.5 rounded-xl bg-goldBright hover:bg-goldAged text-marianDark font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                        <span>Explorar Catálogo</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+                    <button onclick="openDirectWhatsAppGeneral()" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-green-400 text-lg"></i>
+                        <span>Hablar con un Asesor</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Wholesale Benefits Card -->
+            <div class="w-full max-w-md bg-ivory/95 text-charcoal rounded-2xl p-6 shadow-2xl border-2 border-goldBright/60 space-y-4">
+                <h3 class="font-serif font-bold text-lg text-burgundy border-b border-goldAged/25 pb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-award text-goldAged"></i>
+                    <span>Beneficios de Compra Mayorista</span>
+                </h3>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-burgundy/10 text-burgundy flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-boxes-stacked text-xs"></i></span>
+                        <span><strong>Pedido Mínimo Flexible:</strong> Cada referencia indica su mínimo de unidades (desde 3 o 6 piezas).</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-marianBlue/10 text-marianBlue flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-palette text-xs"></i></span>
+                        <span><strong>Pintura a Mano &amp; Pan de Oro:</strong> Ojos de cristal y detalles policromados de alta durabilidad.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-green-600/10 text-green-700 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-brands fa-whatsapp text-sm"></i></span>
+                        <span><strong>Cotización Inmediata:</strong> Arma tu lista y envíala en un clic a nuestro WhatsApp comercial.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Catalog Section -->
+    <main id="catalogo" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        
+        <!-- Category Filters & Counter -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar" id="category-filters"></div>
+            <div class="text-sm text-charcoal/75 font-medium shrink-0">
+                Mostrando <span id="products-count" class="font-bold text-burgundy">6</span> referencias disponibles
+            </div>
+        </div>
+
+        <!-- Loading Indicator for Google Sheets -->
+        <div id="catalog-loading" class="hidden text-center py-12">
+            <i class="fa-solid fa-spinner fa-spin text-3xl text-goldAged mb-3"></i>
+            <p class="text-sm text-charcoal/75 font-medium">Sincronizando catálogo actualizado...</p>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-goldAged/25 shadow-sm">
+            <div class="w-16 h-16 rounded-full bg-ivoryDark text-goldAged mx-auto flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-church"></i>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-burgundy mb-2">No se encontraron figuras</h3>
+            <p class="text-sm text-charcoal/70 max-w-md mx-auto mb-5">
+                No hay coincidencias con tu búsqueda o filtro actual. Intenta con otra palabra clave o restaura las categorías.
+            </p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-marianBlue text-white text-sm font-semibold hover:bg-marianDark transition">
+                Ver todo el catálogo
+            </button>
+        </div>
+    </main>
+
+    <!-- Floating Quick Action Buttons (Bottom Right) -->
+    <div class="fixed bottom-5 right-5 z-30 flex flex-col gap-3 items-end">
+        <button onclick="toggleCartDrawer(true)" id="floating-cart-btn" class="flex items-center gap-3 bg-burgundy hover:bg-burgundyDark text-white px-4 py-3 rounded-2xl shadow-xl border border-goldBright/50 transition transform hover:scale-105">
+            <div class="relative">
+                <i class="fa-solid fa-basket-shopping text-goldBright text-lg"></i>
+                <span id="floating-cart-count" class="absolute -top-2 -right-2.5 bg-goldBright text-marianDark text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            </div>
+            <div class="text-left">
+                <div class="text-[10px] uppercase tracking-wider text-ivory/80 leading-none">Pedido Mayorista</div>
+                <div id="floating-cart-total" class="text-sm font-bold text-goldBright leading-tight">$0 COP</div>
+            </div>
+        </button>
+
+        <button onclick="openDirectWhatsAppGeneral()" aria-label="Contactar por WhatsApp" class="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-xl flex items-center justify-center text-2xl transition transform hover:scale-110 border-2 border-white">
+            <i class="fa-brands fa-whatsapp"></i>
+        </button>
+    </div>
+
+    <!-- Footer with Discrete Admin / Developer Trigger -->
+    <footer class="bg-marianDark text-ivory/85 border-t-4 border-goldAged mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/10">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-cross text-goldBright text-lg"></i>
+                        <span id="footer-store-title" class="font-serif font-bold text-lg text-white">ARTE SACRO MAYORISTA</span>
+                    </div>
+                    <p class="text-sm text-ivory/70 leading-relaxed">
+                        Fabricación y distribución mayorista de imágenes religiosas, nacimientos, crucifijos y artículos sacros con envío asegurado.
+                    </p>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h4 class="font-serif font-semibold text-goldBright text-sm uppercase tracking-wider">Categorías Principales</h4>
+                    <ul class="text-sm space-y-1.5 text-ivory/75">
+                        <li><button onclick="selectCategoryFromFooter('Vírgenes')" class="hover:text-goldBright transition">• Vírgenes y Advocaciones</button></li>
+                        <li><button onclick="selectCategoryFromFooter('Santos')" class="hover:text-goldBright transition">• Santos y Patronos</button></li>
+                        <li><button onclick="selectCategoryFromFooter('Cristos y Crucifijos')" class="hover:text-goldBright transition">• Cristos y Crucifijos</button></li>
+                        <li><button onclick="selectCategoryFromFooter('Nacimientos y Pesebres')" class="hover:text-goldBright transition">• Nacimientos y Pesebres</button></li>
+                        <li><button onclick="selectCategoryFromFooter('Ángeles')" class="hover:text-goldBright transition">• Ángeles y Arcángeles</button></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-3">
+                    <h4 class="font-serif font-semibold text-goldBright text-sm uppercase tracking-wider">Atención Mayorista</h4>
+                    <p class="text-sm text-ivory/75 flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-green-400 text-base"></i>
+                        <span>WhatsApp Pedidos: <strong id="footer-whatsapp-display" class="text-white">+573164390086</strong></span>
+                    </p>
+                    <p class="text-xs text-ivory/60">
+                        Horario de taller y despachos: Lunes a Sábado de 8:00 a.m. a 6:00 p.m.
+                    </p>
+                    <div class="pt-2">
+                        <button onclick="openAdminAuthModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/15 text-ivory/70 hover:text-goldBright border border-white/15 text-xs font-medium transition">
+                            <i class="fa-solid fa-code"></i>
+                            <span>Modo Administrador / Dev</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-ivory/50 gap-2">
+                <p>© <span id="current-year">2026</span> <span id="copyright-name">ARTE SACRO MAYORISTA</span>. Todos los derechos reservados.</p>
+                <p>Precios expresados en Pesos Colombianos (COP) sujetos a volumen de compra.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: QUICK VIEW PRODUCT DETAILS                                   -->
+    <!-- ===================================================================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="bg-ivory w-full max-w-3xl rounded-2xl shadow-2xl border-2 border-goldAged/40 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 bg-marianBlue text-white border-b border-goldAged/40">
+                <span id="modal-category-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-goldBright text-marianDark">Categoría</span>
+                <button onclick="closeProductModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DRAWER: WHOLESALE QUOTE CART & WHATSAPP CHECKOUT                      -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-ivory shadow-2xl border-l-2 border-goldAged transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-5 bg-burgundy text-white flex items-center justify-between border-b border-goldBright/40">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-scroll text-goldBright text-xl"></i>
+                <div>
+                    <h3 class="font-serif font-bold text-lg leading-tight">Cotización Mayorista</h3>
+                    <p class="text-xs text-ivory/80">Revisa tu lista antes de enviar a WhatsApp</p>
+                </div>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+        <div class="p-5 bg-ivoryDark border-t border-goldAged/30 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-charcoal/80 uppercase mb-1">Tu Nombre / Negocio</label>
+                    <input type="text" id="buyer-name" placeholder="Ej. Santería San José" class="w-full px-3 py-2 rounded-xl bg-white border border-goldAged/30 text-xs focus:border-goldAged outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-charcoal/80 uppercase mb-1">Ciudad de Envío</label>
+                    <input type="text" id="buyer-city" placeholder="Ej. Bucaramanga / Medellín" class="w-full px-3 py-2 rounded-xl bg-white border border-goldAged/30 text-xs focus:border-goldAged outline-none">
+                </div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border border-goldAged/25 space-y-1.5">
+                <div class="flex justify-between text-xs text-charcoal/75">
+                    <span>Total de piezas seleccionadas:</span>
+                    <span id="cart-total-units" class="font-bold text-charcoal">0 unidades</span>
+                </div>
+                <div class="flex justify-between items-center text-base font-bold text-burgundy pt-1 border-t border-ivoryDark">
+                    <span>Total Estimado:</span>
+                    <span id="cart-total-price" class="font-serif text-lg">$0 COP</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button onclick="sendOrderToWhatsApp()" id="btn-send-whatsapp" class="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2.5">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>Cotizar / Pedir por WhatsApp</span>
+                </button>
+                <button onclick="clearCart()" class="w-full py-2 text-xs text-charcoal/60 hover:text-burgundy font-medium transition">
+                    Vaciar lista de cotización
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ADMIN PIN AUTHENTICATION                                     -->
+    <!-- ===================================================================== -->
+    <div id="admin-auth-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden">
+        <div class="bg-ivory w-full max-w-sm rounded-2xl shadow-2xl border-2 border-goldAged p-6 space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-xl bg-marianBlue text-goldBright mx-auto flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="font-serif font-bold text-xl text-burgundy">Acceso Administrador / Dev</h3>
+                <p class="text-xs text-charcoal/75">
+                    Ingresa el PIN de seguridad para gestionar productos, precios e imágenes.<br>
+                    <span class="inline-block mt-1 px-2 py-0.5 rounded bg-goldBright/20 text-burgundy font-semibold">Solo acceso para administradores</span>
+                </p>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••" required class="w-full text-center tracking-[0.5em] font-bold text-xl py-3 rounded-xl bg-white border border-goldAged/40 focus:border-marianBlue outline-none">
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closeAdminAuthModal()" class="flex-1 py-2.5 rounded-xl bg-ivoryDark hover:bg-gray-200 text-charcoal font-semibold text-sm transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-marianBlue hover:bg-marianDark text-white font-semibold text-sm shadow-md transition">
+                        Ingresar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: FULL DEVELOPER / ADMIN DASHBOARD PANEL                       -->
+    <!-- ===================================================================== -->
+    <div id="admin-panel-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/75 backdrop-blur-sm hidden">
+        <div class="bg-ivory w-full max-w-6xl rounded-2xl shadow-2xl border-2 border-goldAged overflow-hidden flex flex-col max-h-[94vh]">
+            
+            <!-- Admin Header -->
+            <div class="px-6 py-4 bg-marianDark text-white flex flex-wrap items-center justify-between gap-3 border-b border-goldAged">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-goldBright text-marianDark flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif font-bold text-base sm:text-lg text-goldBright">Panel de Desarrollador &amp; Gestión de Catálogo</h3>
+                        <p class="text-xs text-ivory/75">Conectado a Google Sheets en tiempo real</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminPanel()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>Cerrar Panel</span>
+                </button>
+            </div>
+
+            <!-- Admin Navigation Tabs -->
+            <div class="bg-ivoryDark px-6 pt-3 border-b border-goldAged/25 flex gap-2 overflow-x-auto">
+                <button onclick="switchAdminTab('products')" id="tab-btn-products" class="admin-tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-xs sm:text-sm bg-ivory text-burgundy border-t-2 border-x border-goldAged/40">
+                    <i class="fa-solid fa-plus-circle mr-1.5"></i>Añadir / Gestionar Productos
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-xs sm:text-sm text-charcoal/70 hover:text-burgundy">
+                    <i class="fa-solid fa-sliders mr-1.5"></i>Google Sheets, WhatsApp &amp; Mensajes
+                </button>
+                <button onclick="switchAdminTab('export')" id="tab-btn-export" class="admin-tab-btn px-4 py-2.5 rounded-t-xl font-semibold text-xs sm:text-sm text-charcoal/70 hover:text-burgundy">
+                    <i class="fa-solid fa-file-export mr-1.5"></i>Exportar HTML / Respaldo JSON
+                </button>
+            </div>
+
+            <!-- Admin Body Content -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6">
+                
+                <!-- TAB 1: PRODUCTS MANAGEMENT -->
+                <div id="admin-tab-products" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Left Column: Add / Edit Product Form -->
+                    <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-goldAged/30 shadow-sm h-fit">
+                        <div class="flex items-center justify-between mb-4 pb-2 border-b border-ivoryDark">
+                            <h4 id="form-product-title" class="font-serif font-bold text-burgundy text-base">Nueva Figura Religiosa</h4>
+                            <button type="button" id="btn-cancel-edit" onclick="resetProductForm()" class="hidden text-xs text-marianBlue underline">
+                                Cancelar edición
+                            </button>
+                        </div>
+
+                        <form id="product-form" onsubmit="saveProductForm(event)" class="space-y-3.5 text-sm">
+                            <input type="hidden" id="prod-id">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">Nombre de la Figura *</label>
+                                <input type="text" id="prod-name" required placeholder="Ej. Virgen del Carmen 40cm" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-charcoal mb-1">Categoría *</label>
+                                    <select id="prod-category" required class="w-full px-3 py-2 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none">
+                                        <option value="Vírgenes">Vírgenes</option>
+                                        <option value="Santos">Santos</option>
+                                        <option value="Cristos y Crucifijos">Cristos y Crucifijos</option>
+                                        <option value="Nacimientos y Pesebres">Nacimientos y Pesebres</option>
+                                        <option value="Ángeles">Ángeles</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-charcoal mb-1">Material / Altura *</label>
+                                    <input type="text" id="prod-specs" required placeholder="Ej. Resina Fina • 40 cm" class="w-full px-3 py-2 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-charcoal mb-1">Precio Mayorista (COP) *</label>
+                                    <input type="number" id="prod-price" required min="1000" step="500" placeholder="45000" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-charcoal mb-1">Pedido Mínimo (Unid.) *</label>
+                                    <input type="number" id="prod-min-qty" required min="1" max="500" value="6" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Multiple Image Input: Local Upload (Sheets Optimized) + External URLs -->
+                            <div class="p-3 rounded-xl bg-ivoryDark/60 border border-goldAged/25 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-bold text-burgundy">Fotografías del Producto (Galería)</label>
+                                    <span id="images-counter-badge" class="text-[11px] font-semibold text-marianBlue">0 fotos</span>
+                                </div>
+                                
+                                <div class="flex flex-col gap-2">
+                                    <input type="file" id="prod-image-file" accept="image/*" multiple onchange="handleLocalImageUpload(event)" class="hidden">
+                                    <button type="button" onclick="document.getElementById('prod-image-file').click()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-dashed border-goldAged cursor-pointer hover:bg-ivory transition text-xs font-bold text-burgundy shadow-xs">
+                                        <i class="fa-solid fa-camera text-goldAged text-sm"></i>
+                                        <span>Subir foto desde mi dispositivo</span>
+                                    </button>
+
+                                    <div class="flex gap-1.5">
+                                        <input type="url" id="prod-image-url" placeholder="O pega enlace URL: https://i.postimg.cc/..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-goldAged/30 text-xs outline-none">
+                                        <button type="button" onclick="addImageFromUrlInput()" class="px-3 py-2 rounded-xl bg-marianBlue hover:bg-marianDark text-white text-xs font-semibold transition shrink-0">
+                                            + URL
+                                        </button>
+                                    </div>
+                                    <p class="text-[10px] text-charcoal/65 leading-tight">
+                                        Las fotos subidas desde tu dispositivo se optimizan automáticamente para guardarse directo en Google Sheets.
+                                    </p>
+                                </div>
+
+                                <!-- Multi-Image Gallery Preview & Main Selector -->
+                                <div id="image-preview-box" class="hidden mt-2 space-y-2">
+                                    <div class="flex items-center justify-between text-[11px] text-charcoal/70">
+                                        <span>Haz clic en <strong>"Principal"</strong> para portada:</span>
+                                        <button type="button" onclick="clearProductImage()" class="text-burgundy underline font-semibold">Quitar todas</button>
+                                    </div>
+                                    <div id="prod-images-grid" class="grid grid-cols-3 gap-2"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">Descripción y Acabados *</label>
+                                <textarea id="prod-desc" rows="3" required placeholder="Describe detalles de pintura, ojos de cristal, base, empaque..." class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none resize-none"></textarea>
+                            </div>
+
+                            <button type="submit" id="btn-submit-product" class="w-full py-3 rounded-xl bg-burgundy hover:bg-burgundyDark text-white font-bold shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk text-goldBright"></i>
+                                <span id="btn-save-product-text">Guardar y Sincronizar en Sheets</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Column: Existing Products List -->
+                    <div class="lg:col-span-7 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-serif font-bold text-burgundy text-base">Inventario Actual (<span id="admin-prod-count">6</span>)</h4>
+                            <div class="flex items-center gap-3">
+                                <button onclick="syncFromGoogleSheets(true)" class="text-xs text-emerald-700 hover:underline font-semibold">
+                                    <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Recargar desde Sheets
+                                </button>
+                                <button onclick="restoreDefaultCatalog()" class="text-xs text-marianBlue hover:underline font-medium">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Restaurar ejemplos
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="admin-products-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: GOOGLE SHEETS, STORE
