@@ -271,7 +271,7 @@
     <!-- MODAL 1: QUICK VIEW PRODUCT DETAILS                                   -->
     <!-- ===================================================================== -->
     <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-        <div class="bg-ivory w-full max-w-3xl rounded-2xl shadow-2xl border-2 border-goldAged/40 overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="bg-ivory w-full max-w-4xl rounded-2xl shadow-2xl border-2 border-goldAged/40 overflow-hidden max-h-[92vh] flex flex-col">
             <div class="flex items-center justify-between px-6 py-4 bg-marianBlue text-white border-b border-goldAged/40">
                 <span id="modal-category-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-goldBright text-marianDark">Categoría</span>
                 <button onclick="closeProductModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
@@ -1073,7 +1073,7 @@
                 const extraPhotosCount = allImgs.length > 1 ? allImgs.length - 1 : 0;
 
                 const imageHTML = mainImg 
-                    ? `<img src="${mainImg}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    ? `<img src="${mainImg}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain p-2 group-hover:scale-105 transition duration-500">
                        <div style="display:none;" class="w-full h-full">${getSacredPlaceholderSVG(product.category, product.name)}</div>`
                     : getSacredPlaceholderSVG(product.category, product.name);
 
@@ -1197,6 +1197,7 @@
             const mainEl = document.getElementById('modal-main-image');
             if (mainEl && imgs[index]) {
                 mainEl.src = imgs[index];
+                resetModalImageZoom();
             }
             document.querySelectorAll('.modal-thumb-btn').forEach((btn, idx) => {
                 if (idx === index) {
@@ -1221,7 +1222,7 @@
                     ${imgs.map((src, idx) => `
                         <button type="button" onclick="selectModalGalleryImage(${idx}, '${product.id}')"
                             class="modal-thumb-btn h-14 rounded-lg overflow-hidden border border-goldAged/40 bg-white transition ${idx === 0 ? 'ring-2 ring-goldAged border-goldAged' : 'opacity-70 hover:opacity-100'}">
-                            <img src="${src}" alt="Vista ${idx + 1}" class="w-full h-full object-cover">
+                            <img src="${src}" alt="Vista ${idx + 1}" class="w-full h-full object-contain p-0.5">
                         </button>
                     `).join('')}
                    </div>`
@@ -1229,12 +1230,23 @@
 
             const galleryHTML = imgs.length > 0
                 ? `<div class="space-y-2">
-                    <div class="w-full min-h-[16rem] max-h-[65vh] rounded-xl overflow-hidden border border-goldAged/30 bg-ivoryDark/50 flex items-center justify-center p-2">
-                        <img id="modal-main-image" src="${imgs[0]}" alt="${product.name}" class="max-w-full max-h-[62vh] w-auto h-auto object-contain rounded-lg">
+                    <div id="modal-zoom-container"
+                        onmousemove="handleModalImageZoom(event)"
+                        onmouseleave="resetModalImageZoom()"
+                        ontouchmove="handleModalImageZoom(event)"
+                        ontouchend="resetModalImageZoom()"
+                        class="relative w-full h-[380px] sm:h-[460px] rounded-xl overflow-hidden border border-goldAged/30 bg-ivoryDark/60 flex items-center justify-center p-2 cursor-zoom-in select-none group">
+                        <img id="modal-main-image" src="${imgs[0]}" alt="${product.name}"
+                            class="w-full h-full object-contain transition-transform duration-150 ease-out pointer-events-none">
+                        <span id="modal-zoom-hint" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-charcoal/75 text-goldBright text-[11px] font-semibold flex items-center gap-1.5 pointer-events-none shadow transition-opacity duration-200">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                            <span>Pasa el cursor para acercar</span>
+                        </span>
                     </div>
                     ${thumbsHTML}
                    </div>`
-                : `<div class="w-full h-72 rounded-xl overflow-hidden border border-goldAged/30">${getSacredPlaceholderSVG(product.category, product.name)}</div>`;
+                : `<div class="w-full h-80 rounded-xl overflow-hidden border border-goldAged/30">${getSacredPlaceholderSVG(product.category, product.name)}</div>`;
+
             document.getElementById('modal-body').innerHTML = `
                 <div>${galleryHTML}</div>
                 <div class="flex flex-col justify-between space-y-4">
@@ -1269,6 +1281,34 @@
             const modal = document.getElementById('product-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function handleModalImageZoom(e) {
+            const container = document.getElementById('modal-zoom-container');
+            const img = document.getElementById('modal-main-image');
+            const hint = document.getElementById('modal-zoom-hint');
+            if (!container || !img) return;
+
+            const rect = container.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const xPercent = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+            const yPercent = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+
+            img.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+            img.style.transform = 'scale(2.5)';
+            if (hint) hint.classList.add('opacity-0');
+        }
+
+        function resetModalImageZoom() {
+            const img = document.getElementById('modal-main-image');
+            const hint = document.getElementById('modal-zoom-hint');
+            if (!img) return;
+
+            img.style.transformOrigin = 'center center';
+            img.style.transform = 'scale(1)';
+            if (hint) hint.classList.remove('opacity-0');
         }
 
         function closeProductModal() {
@@ -1381,9 +1421,9 @@
                 const thumb = getPrimaryProductImage(prod);
                 return `
                     <div class="bg-white p-3.5 rounded-xl border border-goldAged/30 shadow-xs flex gap-3 items-center">
-                        <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-ivoryDark">
+                        <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-ivoryDark bg-ivoryDark">
                             ${thumb 
-                                ? `<img src="${thumb}" class="w-full h-full object-cover">` 
+                                ? `<img src="${thumb}" class="w-full h-full object-contain p-0.5">` 
                                 : `<div class="w-full h-full bg-marianBlue flex items-center justify-center text-goldBright"><i class="fa-solid fa-cross"></i></div>`
                             }
                         </div>
@@ -1660,7 +1700,7 @@
             box.classList.remove('hidden');
             grid.innerHTML = formImages.map((src, idx) => `
                 <div class="relative rounded-xl overflow-hidden border ${idx === 0 ? 'border-2 border-burgundy ring-2 ring-goldBright/50' : 'border-goldAged/40'} bg-white h-24 group">
-                    <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover">
+                    <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-contain p-0.5">
                     ${idx === 0
                         ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-burgundy text-goldBright text-[10px] font-bold shadow">Principal</span>`
                         : `<button type="button" onclick="setFormMainImage(${idx})" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-marianBlue/90 hover:bg-marianBlue text-white text-[10px] font-semibold shadow">Hacer principal</button>`
@@ -1798,8 +1838,8 @@
                 return `
                 <div class="bg-white p-3.5 rounded-xl border border-goldAged/25 flex items-center justify-between gap-3 shadow-xs">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-ivoryDark bg-marianBlue flex items-center justify-center text-goldBright relative">
-                            ${thumb ? `<img src="${thumb}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-cross"></i>`}
+                        <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-ivoryDark bg-ivoryDark flex items-center justify-center text-goldBright relative">
+                            ${thumb ? `<img src="${thumb}" class="w-full h-full object-contain p-0.5">` : `<div class="w-full h-full bg-marianBlue flex items-center justify-center"><i class="fa-solid fa-cross"></i></div>`}
                         </div>
                         <div class="min-w-0">
                             <h5 class="font-serif font-bold text-sm text-burgundy truncate">${p.name}</h5>
