@@ -518,4 +518,1392 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: GOOGLE SHEETS, STORE
+                <!-- TAB 2: GOOGLE SHEETS, STORE & WHATSAPP SETTINGS -->
+                <div id="admin-tab-settings" class="hidden max-w-3xl mx-auto bg-white p-6 rounded-2xl border border-goldAged/30 shadow-sm space-y-5">
+                    <h4 class="font-serif font-bold text-lg text-burgundy border-b border-ivoryDark pb-2">Conexión Google Sheets, WhatsApp y Mensajes</h4>
+                    
+                    <form onsubmit="saveStoreSettings(event)" class="space-y-4 text-sm">
+                        <!-- Google Apps Script URL -->
+                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-700/25 space-y-2">
+                            <label class="block text-xs font-bold text-emerald-900 uppercase">
+                                <i class="fa-solid fa-table mr-1"></i> URL de Google Apps Script (Web App /exec)
+                            </label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="url" id="cfg-apps-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-700/30 focus:border-emerald-700 outline-none font-mono text-xs">
+                                <button type="button" onclick="testAndSyncSheetsConnection()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shrink-0">
+                                    Probar y Sincronizar
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-emerald-900/80">
+                                Pega aquí la URL de implementación de tu Google Sheet. Al guardar y exportar tu HTML una vez, todos tus clientes cargarán los datos directo desde tu hoja.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">Nombre de la Tienda o Taller</label>
+                                <input type="text" id="cfg-store-name" required class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">WhatsApp Receptor (sin +)</label>
+                                <input type="text" id="cfg-whatsapp-number" required placeholder="573164390086" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none font-mono">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1">Mensaje de Bienvenida en Portada</label>
+                            <textarea id="cfg-welcome-msg" rows="2" required class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none"></textarea>
+                        </div>
+
+                        <!-- Customizable WhatsApp Message Templates -->
+                        <div class="p-4 rounded-xl bg-ivoryDark/60 border border-goldAged/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h5 class="font-serif font-bold text-sm text-burgundy">Plantillas de Mensajes de WhatsApp</h5>
+                                <button type="button" onclick="resetWhatsAppTemplates()" class="text-xs text-marianBlue underline font-medium">
+                                    Restaurar textos originales
+                                </button>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">1. Mensaje de Cotización Mayorista (Carrito)</label>
+                                <textarea id="cfg-wa-cart-tpl" rows="5" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-goldAged/30 text-xs font-mono focus:border-marianBlue outline-none"></textarea>
+                                <p class="text-[11px] text-charcoal/65 mt-1">Variables: <code>{tienda}</code>, <code>{datos_cliente}</code>, <code>{lista}</code>, <code>{piezas}</code>, <code>{total}</code></p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">2. Mensaje de Consulta por Figura Individual ("Consultar")</label>
+                                <textarea id="cfg-wa-single-tpl" rows="4" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-goldAged/30 text-xs font-mono focus:border-marianBlue outline-none"></textarea>
+                                <p class="text-[11px] text-charcoal/65 mt-1">Variables: <code>{tienda}</code>, <code>{figura}</code>, <code>{especificacion}</code>, <code>{cantidad}</code>, <code>{total}</code></p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-charcoal mb-1">3. Mensaje de Asesoría General (Botón Flotante y Barra Superior)</label>
+                                <textarea id="cfg-wa-general-tpl" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-goldAged/30 text-xs font-mono focus:border-marianBlue outline-none"></textarea>
+                                <p class="text-[11px] text-charcoal/65 mt-1">Variable disponible: <code>{tienda}</code></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1">PIN de Acceso Administrador</label>
+                            <input type="text" id="cfg-admin-pin" required minlength="4" maxlength="8" class="w-full px-4 py-2.5 rounded-xl bg-ivory border border-goldAged/30 focus:border-marianBlue outline-none font-mono">
+                        </div>
+
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-marianBlue hover:bg-marianDark text-white font-bold shadow-md transition">
+                            Guardar Configuración y Sincronizar
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TAB 3: EXPORT HTML / JSON BACKUP -->
+                <div id="admin-tab-export" class="hidden max-w-3xl mx-auto space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-goldAged/30 shadow-sm space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-burgundy/10 text-burgundy flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid fa-file-code"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <h4 class="font-serif font-bold text-lg text-burgundy">Publicar en GitHub Pages</h4>
+                                <p class="text-sm text-charcoal/80 leading-relaxed">
+                                    Una vez pegues tu URL de Google Apps Script en la pestaña anterior, descarga este archivo <strong>index.html</strong> actualizado y súbelo a tu repositorio <code>Arte-Sacro</code> en GitHub. A partir de ese momento, cada cambio en Google Sheets o en el panel se verá al instante en la web pública.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <button onclick="exportStandaloneHTML()" class="px-6 py-3.5 rounded-xl bg-burgundy hover:bg-burgundyDark text-white font-bold text-sm shadow-lg transition flex items-center gap-2.5">
+                                <i class="fa-solid fa-download text-goldBright"></i>
+                                <span>Descargar Código HTML Actualizado (index.html)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-goldAged/30 shadow-sm space-y-4">
+                        <h4 class="font-serif font-bold text-base text-marianBlue">Copia de Seguridad del Catálogo (JSON)</h4>
+                        <p class="text-xs text-charcoal/75">
+                            Exporta o importa tu base de datos de figuras en formato JSON como respaldo adicional.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="exportCatalogJSON()" class="px-4 py-2.5 rounded-xl bg-marianBlue hover:bg-marianDark text-white text-xs font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>Exportar Catálogo (.json)</span>
+                            </button>
+                            <label class="px-4 py-2.5 rounded-xl bg-ivoryDark hover:bg-goldBright/20 text-charcoal border border-goldAged/40 text-xs font-semibold cursor-pointer transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-arrow-up text-burgundy"></i>
+                                <span>Importar Catálogo (.json)</span>
+                                <input type="file" accept=".json" onchange="importCatalogJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & GOOGLE SHEETS SYNC                                -->
+    <!-- ===================================================================== -->
+    <script id="app-data-script">
+        // Safe Unicode Emoji Constants
+        const WA_EMOJI = {
+            cross: '\u271D\uFE0F',
+            user: '\uD83D\uDC64',
+            pin: '\uD83D\uDCCD',
+            clipboard: '\uD83D\uDCCB',
+            box: '\uD83D\uDCE6',
+            money: '\uD83D\uDCB0',
+            statue: '\uD83D\uDDFF',
+            ruler: '\uD83D\uDCCF'
+        };
+
+        const DEFAULT_WA_TEMPLATES = {
+            cart: `${WA_EMOJI.cross} *SOLICITUD DE COTIZACIÓN MAYORISTA - {tienda}*\n\n{datos_cliente}${WA_EMOJI.clipboard} *DETALLE DEL PEDIDO:*\n{lista}\n${WA_EMOJI.box} *Total Piezas:* {piezas} unidades\n${WA_EMOJI.money} *TOTAL ESTIMADO:* {total}\n\nQuedo atento a disponibilidad, tiempos de despacho y medios de pago. ¡Muchas gracias!`,
+            single: `${WA_EMOJI.cross} Hola *{tienda}*, me interesa cotizar al por mayor esta figura:\n\n${WA_EMOJI.statue} *Figura:* {figura}\n${WA_EMOJI.ruler} *Especificación:* {especificacion}\n${WA_EMOJI.box} *Cantidad interesada:* {cantidad} unidades\n${WA_EMOJI.money} *Valor estimado:* {total}\n\n¿Tienen disponibilidad inmediata para despacho?`,
+            general: `${WA_EMOJI.cross} Hola *{tienda}*, visité su catálogo web y deseo recibir asesoría sobre compras al por mayor de figuras religiosas.`
+        };
+
+        // Default Initial Catalog (Fallback before Google Sheets loads)
+        const DEFAULT_PRODUCTS = [
+            {
+                "id": "prod-1",
+                "name": "Virgen del Carmen Coronada",
+                "category": "Vírgenes",
+                "specs": "Resina Fina & Pan de Oro • 45 cm",
+                "price": 58000,
+                "minQty": 1,
+                "image": "",
+                "images": [],
+                "description": "Imagen de Nuestra Señora del Carmen con escapulario en relieve, corona metálica dorada, ojos de cristal y manto policromado a mano."
+            },
+            {
+                "id": "prod-2",
+                "name": "San José Dormido Devocional",
+                "category": "Santos",
+                "specs": "Polvo de Alabastro • 30 cm largo",
+                "price": 42000,
+                "minQty": 1,
+                "image": "",
+                "images": [],
+                "description": "Escultura detallada de San José en reposo con acabados mate envejecidos y base estilo madera tallada. Alta rotación en librerías parroquiales."
+            },
+            {
+                "id": "prod-3",
+                "name": "Cristo Crucificado de Pared",
+                "category": "Cristos y Crucifijos",
+                "specs": "Resina & Cruz de Cedro • 50 cm",
+                "price": 65000,
+                "minQty": 1,
+                "image": "",
+                "images": [],
+                "description": "Crucifijo solemne con cuerpo anatómico pintado al óleo sobre cruz de madera natural barnizada e inscripción INRI en bronce."
+            },
+            {
+                "id": "prod-4",
+                "name": "Nacimiento Sagrada Familia 11 Piezas",
+                "category": "Nacimientos y Pesebres",
+                "specs": "Resina Irrompible • Escala 25 cm",
+                "price": 185000,
+                "minQty": 1,
+                "image": "",
+                "images": [],
+                "description": "Juego completo de pesebre mayorista: Virgen María, San José, Niño Jesús en cuna, Tres Reyes Magos, pastor, ángel, mula y buey."
+            },
+            {
+                "id": "prod-5",
+                "name": "Arcángel San Miguel Vencedor",
+                "category": "Ángeles",
+                "specs": "Resina de Alta Densidad • 40 cm",
+                "price": 62000,
+                "minQty": 1,
+                "image": "",
+                "images": [],
+                "description": "Majestuosa figura de San Miguel Arcángel con espada y balanza desmontables, alas texturizadas con destellos dorados."
+            },
+            {
+                "id": "prod-6",
+                "name": "Virgen Milagrosa Manto Azul",
+                "category": "Vírgenes",
+                "specs": "Resina Fina • 35 cm",
+                "price": 46000,
+                "minQty": 1,
+                "image": "",
+                "images": [],
+                "description": "Representación clásica de la Medalla Milagrosa con rayos de gracia en relieve dorado, aureola de doce estrellas y rostro sereno."
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            "storeName": "ARTE SACRO MAYORISTA",
+            "whatsappNumber": "573164390086",
+            "welcomeMessage": "Abastece tu librería, parroquia o tienda religiosa con piezas de resina fina, fibra de vidrio y polvo de alabastro pintadas a mano. Selecciona las cantidades por referencia y envía tu orden directa a nuestro WhatsApp de fábrica.",
+            "adminPin": "2605",
+            "appsScriptUrl": "https://script.google.com/macros/s/AKfycbw8ty-yD1tg5n59mhaWhKBuFQwgqvK3bdTXLcB2oxRoSf6YrNvy9pqx9SJ4JC1i6KPWdg/exec",
+            "waCartTemplate": DEFAULT_WA_TEMPLATES.cart,
+            "waSingleTemplate": DEFAULT_WA_TEMPLATES.single,
+            "waGeneralTemplate": DEFAULT_WA_TEMPLATES.general
+        };
+
+        // Application State
+        let products = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let cart = [];
+        let selectedCategory = 'Todas';
+        let searchQuery = '';
+        let formImages = [];
+
+        const CATEGORIES = [
+            'Todas',
+            'Vírgenes',
+            'Santos',
+            'Cristos y Crucifijos',
+            'Nacimientos y Pesebres',
+            'Ángeles'
+        ];
+
+        function getProductImages(product) {
+            if (Array.isArray(product.images) && product.images.length > 0) {
+                return product.images.filter(Boolean);
+            }
+            if (product.image) {
+                return [product.image];
+            }
+            return [];
+        }
+
+        function getPrimaryProductImage(product) {
+            const imgs = getProductImages(product);
+            return imgs.length > 0 ? imgs[0] : '';
+        }
+
+        // Initialization on Window Load
+        window.onload = async function() {
+            loadStateFromStorage();
+            applySettingsToUI();
+            renderCategories();
+            renderCatalog();
+            renderCart();
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            // Auto-sync live catalog from Google Sheets if URL is configured
+            if (settings.appsScriptUrl) {
+                await syncFromGoogleSheets(false);
+            }
+        };
+
+        function loadStateFromStorage() {
+            try {
+                const savedProducts = localStorage.getItem('arte_sacro_products_v1');
+                const savedSettings = localStorage.getItem('arte_sacro_settings_v1');
+                const savedCart = localStorage.getItem('arte_sacro_cart_v1');
+
+                products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+                products = products.map(p => {
+                    const imgs = getProductImages(p);
+                    return { ...p, images: imgs, image: imgs[0] || '' };
+                });
+                settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+                if (!settings.appsScriptUrl && DEFAULT_SETTINGS.appsScriptUrl) {
+                    settings.appsScriptUrl = DEFAULT_SETTINGS.appsScriptUrl;
+                }
+                cart = savedCart ? JSON.parse(savedCart) : [];
+            } catch (e) {
+                console.error('Error loading localStorage:', e);
+                products = [...DEFAULT_PRODUCTS];
+            }
+        }
+
+        function saveProductsToStorage() {
+            localStorage.setItem('arte_sacro_products_v1', JSON.stringify(products));
+        }
+
+        function saveSettingsToStorage() {
+            localStorage.setItem('arte_sacro_settings_v1', JSON.stringify(settings));
+        }
+
+        function saveCartToStorage() {
+            localStorage.setItem('arte_sacro_cart_v1', JSON.stringify(cart));
+        }
+
+        // =====================================================================
+        // GOOGLE SHEETS & APPS SCRIPT REAL-TIME SYNCHRONIZATION
+        // =====================================================================
+        async function syncFromGoogleSheets(showFeedback = false) {
+            const url = (settings.appsScriptUrl || '').trim();
+            if (!url) {
+                if (showFeedback) showToast('Configura primero la URL de Google Apps Script.', 'info');
+                return false;
+            }
+
+            const loader = document.getElementById('catalog-loading');
+            if (products.length === 0 && loader) loader.classList.remove('hidden');
+
+            try {
+                const response = await fetch(url, { method: 'GET', redirect: 'follow' });
+                const data = await response.json();
+
+                if (Array.isArray(data.products)) {
+                    products = data.products.map(p => {
+                        const imgs = getProductImages(p);
+                        return { ...p, images: imgs, image: imgs[0] || '' };
+                    });
+                    saveProductsToStorage();
+                }
+
+                if (data.settings && typeof data.settings === 'object') {
+                    const preservedUrl = settings.appsScriptUrl;
+                    settings = {
+                        ...settings,
+                        ...data.settings,
+                        appsScriptUrl: data.settings.appsScriptUrl || preservedUrl
+                    };
+                    saveSettingsToStorage();
+                    applySettingsToUI();
+                }
+
+                renderCategories();
+                renderCatalog();
+                renderCart();
+                if (document.getElementById('admin-panel-modal').classList.contains('flex')) {
+                    renderAdminProductsList();
+                }
+
+                const badge = document.getElementById('sync-status-badge');
+                if (badge) {
+                    badge.classList.remove('hidden');
+                    badge.classList.add('inline-flex');
+                }
+
+                if (showFeedback) {
+                    showToast('Catálogo sincronizado desde Google Sheets.', 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error('Error sincronizando con Google Sheets:', err);
+                if (showFeedback) {
+                    showToast('No se pudo conectar con Google Sheets. Verifica que el script esté publicado para "Cualquier persona".', 'error');
+                }
+                return false;
+            } finally {
+                if (loader) loader.classList.add('hidden');
+            }
+        }
+
+        async function pushStateToGoogleSheets(showFeedback = true) {
+            const url = (settings.appsScriptUrl || '').trim();
+            if (!url) return;
+
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        products,
+                        settings
+                    })
+                });
+                if (showFeedback) {
+                    showToast('Cambios enviados a Google Sheets en tiempo real.', 'success');
+                }
+            } catch (err) {
+                console.error('Error enviando datos a Google Sheets:', err);
+                if (showFeedback) {
+                    showToast('Guardado localmente, pero falló el envío a Google Sheets.', 'error');
+                }
+            }
+        }
+
+        async function testAndSyncSheetsConnection() {
+            const urlInput = document.getElementById('cfg-apps-script-url').value.trim();
+            if (!urlInput) {
+                showToast('Pega primero la URL de Google Apps Script (/exec).', 'error');
+                return;
+            }
+            settings.appsScriptUrl = urlInput;
+            saveSettingsToStorage();
+            await syncFromGoogleSheets(true);
+        }
+
+        function formatCOP(amount) {
+            return '$' + Number(amount).toLocaleString('es-CO') + ' COP';
+        }
+
+        function applySettingsToUI() {
+            document.getElementById('store-title').textContent = settings.storeName;
+            document.getElementById('footer-store-title').textContent = settings.storeName;
+            document.getElementById('copyright-name').textContent = settings.storeName;
+            document.getElementById('hero-welcome-msg').textContent = settings.welcomeMessage;
+            document.getElementById('footer-whatsapp-display').textContent = '+' + settings.whatsappNumber;
+        }
+
+        function getSacredPlaceholderSVG(category, name) {
+            let iconPath = '<path d="M50 20 L50 80 M32 38 L68 38" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>';
+            if (category === 'Vírgenes') {
+                iconPath = '<circle cx="50" cy="34" r="10" stroke="#D4AF37" stroke-width="2.5" fill="none"/><path d="M30 80 Q50 42 70 80 Z" stroke="#D4AF37" stroke-width="2.5" fill="none"/><circle cx="50" cy="20" r="2" fill="#D4AF37"/>';
+            } else if (category === 'Ángeles') {
+                iconPath = '<path d="M22 45 Q38 30 50 50 Q62 30 78 45 Q65 65 50 55 Q35 65 22 45 Z" stroke="#D4AF37" stroke-width="2.5" fill="none"/><circle cx="50" cy="32" r="7" stroke="#D4AF37" stroke-width="2" fill="none"/>';
+            } else if (category === 'Nacimientos y Pesebres') {
+                iconPath = '<path d="M20 55 L50 25 L80 55" stroke="#D4AF37" stroke-width="3" fill="none"/><polygon points="50,14 52,19 57,19 53,22 54,27 50,24 46,27 47,22 43,19 48,19" fill="#D4AF37"/><circle cx="50" cy="65" r="8" stroke="#D4AF37" stroke-width="2" fill="none"/>';
+            }
+
+            return `
+                <div class="w-full h-full bg-gradient-to-br from-marianBlue via-marianDark to-burgundy flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                    <div class="absolute inset-2 border border-goldBright/30 rounded-xl pointer-events-none"></div>
+                    <svg viewBox="0 0 100 100" class="w-24 h-24 mb-2 opacity-90">
+                        <circle cx="50" cy="50" r="42" stroke="#D4AF37" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+                        ${iconPath}
+                    </svg>
+                    <span class="text-[10px] uppercase tracking-widest text-goldBright font-semibold">${category}</span>
+                    <span class="text-xs text-ivory/80 font-serif mt-0.5 line-clamp-1 px-2">${name}</span>
+                </div>
+            `;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = selectedCategory === cat;
+                return `
+                    <button onclick="setCategory('${cat}')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border ${
+                            isActive 
+                            ? 'bg-burgundy text-white border-burgundy shadow-md' 
+                            : 'bg-white text-charcoal border-goldAged/30 hover:border-burgundy hover:text-burgundy'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            selectedCategory = cat;
+            renderCategories();
+            renderCatalog();
+        }
+
+        function selectCategoryFromFooter(cat) {
+            setCategory(cat);
+            document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            document.getElementById('search-input-desktop').value = val;
+            document.getElementById('search-input-mobile').value = val;
+            renderCatalog();
+        }
+
+        function resetFilters() {
+            selectedCategory = 'Todas';
+            searchQuery = '';
+            document.getElementById('search-input-desktop').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            renderCategories();
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('products-count');
+
+            const filtered = products.filter(p => {
+                const matchCat = selectedCategory === 'Todas' || p.category === selectedCategory;
+                const matchSearch = !searchQuery || 
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    p.category.toLowerCase().includes(searchQuery) ||
+                    p.specs.toLowerCase().includes(searchQuery) ||
+                    p.description.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            countLabel.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(product => {
+                const initialQty = product.minQty || 6;
+                const initialSubtotal = product.price * initialQty;
+                const allImgs = getProductImages(product);
+                const mainImg = allImgs[0] || '';
+                const extraPhotosCount = allImgs.length > 1 ? allImgs.length - 1 : 0;
+
+                const imageHTML = mainImg 
+                    ? `<img src="${mainImg}" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                       <div style="display:none;" class="w-full h-full">${getSacredPlaceholderSVG(product.category, product.name)}</div>`
+                    : getSacredPlaceholderSVG(product.category, product.name);
+
+                return `
+                    <article class="bg-white rounded-2xl border border-goldAged/30 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
+                        <div class="relative h-60 bg-ivoryDark overflow-hidden cursor-pointer" onclick="openProductModal('${product.id}')">
+                            ${imageHTML}
+                            
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-marianBlue/90 text-goldBright text-[11px] font-bold tracking-wide shadow">
+                                ${product.category}
+                            </span>
+
+                            ${extraPhotosCount > 0 ? `
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-charcoal/80 text-white text-[11px] font-semibold shadow flex items-center gap-1">
+                                <i class="fa-solid fa-images text-goldBright"></i>
+                                <span>+${extraPhotosCount} ${extraPhotosCount === 1 ? 'foto' : 'fotos'}</span>
+                            </span>
+                            ` : ''}
+
+                            <button type="button" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 text-burgundy text-xs font-bold shadow-md opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Ver detalles</span>
+                            </button>
+                        </div>
+
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2">
+                                <div class="text-xs font-semibold text-goldAged flex items-center gap-1.5">
+                                    <i class="fa-solid fa-ruler-combined"></i>
+                                    <span>${product.specs}</span>
+                                </div>
+                                <h3 onclick="openProductModal('${product.id}')" class="font-serif font-bold text-lg text-burgundy hover:text-marianBlue cursor-pointer transition leading-snug">
+                                    ${product.name}
+                                </h3>
+                                <p class="text-xs text-charcoal/75 line-clamp-2 leading-relaxed">
+                                    ${product.description}
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-ivoryDark space-y-3">
+                                <div class="flex items-baseline justify-between">
+                                    <div>
+                                        <span class="text-lg font-extrabold text-marianBlue">${formatCOP(product.price)}</span>
+                                        <span class="text-[11px] text-charcoal/60 block">Precio unidad mayorista</span>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg bg-burgundy/10 text-burgundy text-xs font-bold">
+                                        Mín. ${initialQty} unid.
+                                    </span>
+                                </div>
+
+                                <div class="bg-ivory p-3 rounded-xl border border-goldAged/25 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-semibold text-charcoal/80">Cantidad:</span>
+                                        <div class="flex items-center bg-white rounded-lg border border-goldAged/40 overflow-hidden">
+                                            <button type="button" onclick="adjustCardQty('${product.id}', -1)" 
+                                                class="w-8 h-8 flex items-center justify-center text-burgundy hover:bg-ivoryDark font-bold transition">-</button>
+                                            <input type="number" id="qty-input-${product.id}" value="${initialQty}" min="${initialQty}"
+                                                onchange="updateCardSubtotal('${product.id}')"
+                                                oninput="updateCardSubtotal('${product.id}')"
+                                                class="w-12 text-center text-sm font-bold text-charcoal outline-none">
+                                            <button type="button" onclick="adjustCardQty('${product.id}', 1)" 
+                                                class="w-8 h-8 flex items-center justify-center text-burgundy hover:bg-ivoryDark font-bold transition">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs pt-1 border-t border-goldAged/15">
+                                        <span class="text-charcoal/70">Subtotal lote:</span>
+                                        <span id="subtotal-${product.id}" class="font-bold text-burgundy text-sm">${formatCOP(initialSubtotal)}</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-5 gap-2">
+                                    <button type="button" onclick="addProductToCart('${product.id}')"
+                                        class="col-span-3 py-2.5 px-3 rounded-xl bg-marianBlue hover:bg-marianDark text-white font-semibold text-xs shadow transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-plus text-goldBright"></i>
+                                        <span>Agregar a Lista</span>
+                                    </button>
+                                    <button type="button" onclick="consultSingleProductWhatsApp('${product.id}')" title="Consultar esta figura por WhatsApp"
+                                        class="col-span-2 py-2.5 px-2.5 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366] text-[#15803D] hover:text-white border border-[#25D366]/40 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-brands fa-whatsapp text-base"></i>
+                                        <span>Consultar</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function adjustCardQty(productId, delta) {
+            const product = products.find(p => p.id === productId);
+            const input = document.getElementById(`qty-input-${productId}`);
+            if (!product || !input) return;
+
+            const min = product.minQty || 1;
+            let current = parseInt(input.value) || min;
+            current += delta;
+            if (current < min) {
+                current = min;
+                showToast(`El pedido mínimo para esta figura es de ${min} unidades.`, 'info');
+            }
+            input.value = current;
+            updateCardSubtotal(productId);
+        }
+
+        function updateCardSubtotal(productId) {
+            const product = products.find(p => p.id === productId);
+            const input = document.getElementById(`qty-input-${productId}`);
+            const subtotalEl = document.getElementById(`subtotal-${productId}`);
+            if (!product || !input || !subtotalEl) return;
+
+            let qty = parseInt(input.value) || product.minQty;
+            if (qty < 1) qty = 1;
+            subtotalEl.textContent = formatCOP(product.price * qty);
+        }
+
+        function selectModalGalleryImage(index, productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const imgs = getProductImages(product);
+            const mainEl = document.getElementById('modal-main-image');
+            if (mainEl && imgs[index]) {
+                mainEl.src = imgs[index];
+            }
+            document.querySelectorAll('.modal-thumb-btn').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.add('ring-2', 'ring-goldAged', 'border-goldAged');
+                    btn.classList.remove('opacity-70');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-goldAged', 'border-goldAged');
+                    btn.classList.add('opacity-70');
+                }
+            });
+        }
+
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            document.getElementById('modal-category-badge').textContent = product.category;
+            const imgs = getProductImages(product);
+
+            const thumbsHTML = imgs.length > 1
+                ? `<div class="grid grid-cols-4 sm:grid-cols-5 gap-2 mt-2.5">
+                    ${imgs.map((src, idx) => `
+                        <button type="button" onclick="selectModalGalleryImage(${idx}, '${product.id}')"
+                            class="modal-thumb-btn h-14 rounded-lg overflow-hidden border border-goldAged/40 bg-white transition ${idx === 0 ? 'ring-2 ring-goldAged border-goldAged' : 'opacity-70 hover:opacity-100'}">
+                            <img src="${src}" alt="Vista ${idx + 1}" class="w-full h-full object-cover">
+                        </button>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const galleryHTML = imgs.length > 0
+                ? `<div class="space-y-2">
+                    <div class="w-full h-72 rounded-xl overflow-hidden border border-goldAged/30 bg-white">
+                        <img id="modal-main-image" src="${imgs[0]}" alt="${product.name}" class="w-full h-full object-cover">
+                    </div>
+                    ${thumbsHTML}
+                   </div>`
+                : `<div class="w-full h-72 rounded-xl overflow-hidden border border-goldAged/30">${getSacredPlaceholderSVG(product.category, product.name)}</div>`;
+
+            document.getElementById('modal-body').innerHTML = `
+                <div>${galleryHTML}</div>
+                <div class="flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <h3 class="font-serif font-bold text-2xl text-burgundy leading-tight">${product.name}</h3>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-ivoryDark text-goldAged text-xs font-bold">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>${product.specs}</span>
+                        </div>
+                        <p class="text-sm text-charcoal/80 leading-relaxed">${product.description}</p>
+                        <div class="p-3.5 rounded-xl bg-white border border-goldAged/30 space-y-1">
+                            <div class="text-xs text-charcoal/65">Precio Mayorista por Unidad:</div>
+                            <div class="text-2xl font-extrabold text-marianBlue">${formatCOP(product.price)}</div>
+                            <div class="text-xs font-semibold text-burgundy">Pedido mínimo: ${product.minQty} unidades (${formatCOP(product.price * product.minQty)})</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                        <button onclick="addProductToCart('${product.id}', true); closeProductModal();" 
+                            class="flex-1 py-3 px-4 rounded-xl bg-marianBlue hover:bg-marianDark text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-basket-shopping text-goldBright"></i>
+                            <span>Agregar Mínimo (${product.minQty})</span>
+                        </button>
+                        <button onclick="consultSingleProductWhatsApp('${product.id}')" 
+                            class="py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>WhatsApp</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // WHOLESALE QUOTE CART & CUSTOMIZABLE WHATSAPP INTEGRATION
+        // =====================================================================
+        function addProductToCart(productId, useDefaultMin = false) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            let qtyToAdd = product.minQty || 6;
+            if (!useDefaultMin) {
+                const input = document.getElementById(`qty-input-${productId}`);
+                if (input) {
+                    qtyToAdd = Math.max(product.minQty || 1, parseInt(input.value) || product.minQty);
+                }
+            }
+
+            const existingItem = cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity += qtyToAdd;
+            } else {
+                cart.push({ productId, quantity: qtyToAdd });
+            }
+
+            saveCartToStorage();
+            renderCart();
+            showToast(`Agregado: ${qtyToAdd} unid. de "${product.name}" a tu cotización.`, 'success');
+        }
+
+        function updateCartItemQty(productId, delta) {
+            const product = products.find(p => p.id === productId);
+            const item = cart.find(i => i.productId === productId);
+            if (!product || !item) return;
+
+            const newQty = item.quantity + delta;
+            if (newQty < (product.minQty || 1)) {
+                showToast(`El mínimo mayorista es ${product.minQty} unidades. Usa el ícono de papelera para quitarla.`, 'info');
+                return;
+            }
+            item.quantity = newQty;
+            saveCartToStorage();
+            renderCart();
+        }
+
+        function removeCartItem(productId) {
+            cart = cart.filter(item => item.productId !== productId);
+            saveCartToStorage();
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            saveCartToStorage();
+            renderCart();
+            showToast('Lista de cotización vaciada.', 'info');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const floatingCount = document.getElementById('floating-cart-count');
+            const floatingTotal = document.getElementById('floating-cart-total');
+            const totalUnitsEl = document.getElementById('cart-total-units');
+            const totalPriceEl = document.getElementById('cart-total-price');
+
+            cart = cart.filter(item => products.some(p => p.id === item.productId));
+
+            let totalRefs = cart.length;
+            let totalUnits = 0;
+            let totalPrice = 0;
+
+            cart.forEach(item => {
+                const prod = products.find(p => p.id === item.productId);
+                if (prod) {
+                    totalUnits += item.quantity;
+                    totalPrice += prod.price * item.quantity;
+                }
+            });
+
+            badge.textContent = totalRefs;
+            floatingCount.textContent = totalRefs;
+            floatingTotal.textContent = formatCOP(totalPrice);
+            totalUnitsEl.textContent = `${totalUnits} unidades`;
+            totalPriceEl.textContent = formatCOP(totalPrice);
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 space-y-3">
+                        <div class="w-14 h-14 rounded-full bg-ivoryDark text-goldAged mx-auto flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                        </div>
+                        <h4 class="font-serif font-bold text-burgundy">Tu lista está vacía</h4>
+                        <p class="text-xs text-charcoal/70">
+                            Selecciona las cantidades mayoristas en el catálogo y agrégalas aquí para generar tu pedido por WhatsApp.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => {
+                const prod = products.find(p => p.id === item.productId);
+                const subtotal = prod.price * item.quantity;
+                const thumb = getPrimaryProductImage(prod);
+                return `
+                    <div class="bg-white p-3.5 rounded-xl border border-goldAged/30 shadow-xs flex gap-3 items-center">
+                        <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-ivoryDark">
+                            ${thumb 
+                                ? `<img src="${thumb}" class="w-full h-full object-cover">` 
+                                : `<div class="w-full h-full bg-marianBlue flex items-center justify-center text-goldBright"><i class="fa-solid fa-cross"></i></div>`
+                            }
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h5 class="font-serif font-bold text-xs sm:text-sm text-burgundy truncate">${prod.name}</h5>
+                            <p class="text-[11px] text-charcoal/65">${formatCOP(prod.price)} c/u</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center bg-ivory rounded-lg border border-goldAged/30">
+                                    <button onclick="updateCartItemQty('${prod.id}', -1)" class="w-6 h-6 text-xs font-bold text-burgundy">-</button>
+                                    <span class="px-2 text-xs font-bold">${item.quantity}</span>
+                                    <button onclick="updateCartItemQty('${prod.id}', 1)" class="w-6 h-6 text-xs font-bold text-burgundy">+</button>
+                                </div>
+                                <span class="text-xs font-extrabold text-marianBlue">${formatCOP(subtotal)}</span>
+                            </div>
+                        </div>
+                        <button onclick="removeCartItem('${prod.id}')" class="text-charcoal/40 hover:text-burgundy p-1.5 transition" title="Quitar">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-drawer-overlay');
+            if (open) {
+                overlay.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('hidden');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function applyMessageTokens(template, tokens) {
+            let output = template || '';
+            Object.entries(tokens).forEach(([key, value]) => {
+                output = output.split(`{${key}}`).join(value);
+            });
+            return output;
+        }
+
+        function sendOrderToWhatsApp() {
+            if (cart.length === 0) {
+                showToast('Agrega al menos una figura religiosa a tu lista antes de cotizar.', 'error');
+                return;
+            }
+
+            const buyerName = document.getElementById('buyer-name').value.trim();
+            const buyerCity = document.getElementById('buyer-city').value.trim();
+
+            let clientInfoBlock = '';
+            if (buyerName) clientInfoBlock += `${WA_EMOJI.user} *Cliente / Negocio:* ${buyerName}\n`;
+            if (buyerCity) clientInfoBlock += `${WA_EMOJI.pin} *Ciudad de envío:* ${buyerCity}\n`;
+            if (clientInfoBlock) clientInfoBlock += `\n`;
+
+            let listLines = [];
+            let grandTotal = 0;
+            let totalPieces = 0;
+
+            cart.forEach((item, index) => {
+                const prod = products.find(p => p.id === item.productId);
+                if (prod) {
+                    const sub = prod.price * item.quantity;
+                    grandTotal += sub;
+                    totalPieces += item.quantity;
+                    listLines.push(`${index + 1}. *${prod.name}* (${prod.specs})\n   • Cantidad: ${item.quantity} unid. x ${formatCOP(prod.price)} = *${formatCOP(sub)}*`);
+                }
+            });
+
+            const template = settings.waCartTemplate || DEFAULT_WA_TEMPLATES.cart;
+            const message = applyMessageTokens(template, {
+                tienda: settings.storeName,
+                cliente: buyerName || 'No especificado',
+                ciudad: buyerCity || 'No especificada',
+                datos_cliente: clientInfoBlock,
+                lista: listLines.join('\n'),
+                piezas: String(totalPieces),
+                total: formatCOP(grandTotal)
+            });
+
+            const cleanPhone = settings.whatsappNumber.replace(/\D/g, '');
+            const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        function consultSingleProductWhatsApp(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const qtyInput = document.getElementById(`qty-input-${productId}`);
+            const qty = qtyInput ? (parseInt(qtyInput.value) || product.minQty) : product.minQty;
+            const total = product.price * qty;
+
+            const template = settings.waSingleTemplate || DEFAULT_WA_TEMPLATES.single;
+            const message = applyMessageTokens(template, {
+                tienda: settings.storeName,
+                figura: product.name,
+                especificacion: product.specs,
+                cantidad: String(qty),
+                total: formatCOP(total)
+            });
+
+            const cleanPhone = settings.whatsappNumber.replace(/\D/g, '');
+            window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function openDirectWhatsAppGeneral() {
+            const template = settings.waGeneralTemplate || DEFAULT_WA_TEMPLATES.general;
+            const message = applyMessageTokens(template, {
+                tienda: settings.storeName
+            });
+            const cleanPhone = settings.whatsappNumber.replace(/\D/g, '');
+            window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // =====================================================================
+        // DEVELOPER / ADMIN PANEL MANAGEMENT
+        // =====================================================================
+        function openAdminAuthModal() {
+            document.getElementById('admin-pin-input').value = '';
+            const modal = document.getElementById('admin-auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+        }
+
+        function closeAdminAuthModal() {
+            const modal = document.getElementById('admin-auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const enteredPin = document.getElementById('admin-pin-input').value.trim();
+            if (enteredPin === settings.adminPin) {
+                closeAdminAuthModal();
+                openAdminPanel();
+                showToast('Bienvenido al Panel de Desarrollador / Administrador.', 'success');
+            } else {
+                showToast('PIN incorrecto. Verifica e intenta nuevamente.', 'error');
+            }
+        }
+
+        function openAdminPanel() {
+            document.getElementById('cfg-apps-script-url').value = settings.appsScriptUrl || '';
+            document.getElementById('cfg-store-name').value = settings.storeName;
+            document.getElementById('cfg-whatsapp-number').value = settings.whatsappNumber;
+            document.getElementById('cfg-welcome-msg').value = settings.welcomeMessage;
+            document.getElementById('cfg-admin-pin').value = settings.adminPin;
+            document.getElementById('cfg-wa-cart-tpl').value = settings.waCartTemplate || DEFAULT_WA_TEMPLATES.cart;
+            document.getElementById('cfg-wa-single-tpl').value = settings.waSingleTemplate || DEFAULT_WA_TEMPLATES.single;
+            document.getElementById('cfg-wa-general-tpl').value = settings.waGeneralTemplate || DEFAULT_WA_TEMPLATES.general;
+
+            renderAdminProductsList();
+            switchAdminTab('products');
+
+            const modal = document.getElementById('admin-panel-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function resetWhatsAppTemplates() {
+            document.getElementById('cfg-wa-cart-tpl').value = DEFAULT_WA_TEMPLATES.cart;
+            document.getElementById('cfg-wa-single-tpl').value = DEFAULT_WA_TEMPLATES.single;
+            document.getElementById('cfg-wa-general-tpl').value = DEFAULT_WA_TEMPLATES.general;
+            showToast('Plantillas restauradas. Haz clic en "Guardar Configuración" para aplicar.', 'info');
+        }
+
+        function closeAdminPanel() {
+            const modal = document.getElementById('admin-panel-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchAdminTab(tabName) {
+            ['products', 'settings', 'export'].forEach(t => {
+                document.getElementById(`admin-tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove('bg-ivory', 'text-burgundy', 'border-t-2', 'border-x', 'border-goldAged/40');
+                btn.classList.add('text-charcoal/70');
+            });
+
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add('bg-ivory', 'text-burgundy', 'border-t-2', 'border-x', 'border-goldAged/40');
+            activeBtn.classList.remove('text-charcoal/70');
+        }
+
+        // Optimized Image Upload compatible with Google Sheets (50,000 char cell limit)
+        function handleLocalImageUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        let maxDim = 420;
+                        let quality = 0.72;
+                        let compressedDataUrl = '';
+
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+
+                        do {
+                            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                            maxDim = Math.round(maxDim * 0.85);
+                            quality -= 0.08;
+                        } while (compressedDataUrl.length > 44000 && quality > 0.3);
+
+                        if (compressedDataUrl.length > 48000) {
+                            showToast('La imagen es muy pesada para Google Sheets. Usa una más liviana o pega un enlace URL.', 'error');
+                            return;
+                        }
+
+                        formImages.push(compressedDataUrl);
+                        renderFormImagesPreview();
+                        showToast('Foto cargada y optimizada correctamente.', 'success');
+                    };
+                    img.onerror = function() {
+                        showToast('No se pudo procesar el archivo de imagen.', 'error');
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            event.target.value = '';
+        }
+
+        function addImageFromUrlInput() {
+            const urlInput = document.getElementById('prod-image-url');
+            const url = urlInput.value.trim();
+            if (!url) {
+                showToast('Pega primero una URL válida de imagen.', 'info');
+                return;
+            }
+            formImages.push(url);
+            urlInput.value = '';
+            renderFormImagesPreview();
+        }
+
+        function setFormMainImage(index) {
+            if (index <= 0 || index >= formImages.length) return;
+            const [chosen] = formImages.splice(index, 1);
+            formImages.unshift(chosen);
+            renderFormImagesPreview();
+        }
+
+        function removeFormImageAt(index) {
+            formImages.splice(index, 1);
+            renderFormImagesPreview();
+        }
+
+        function renderFormImagesPreview() {
+            const box = document.getElementById('image-preview-box');
+            const grid = document.getElementById('prod-images-grid');
+            const counter = document.getElementById('images-counter-badge');
+
+            counter.textContent = `${formImages.length} ${formImages.length === 1 ? 'foto' : 'fotos'}`;
+
+            if (formImages.length === 0) {
+                box.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            box.classList.remove('hidden');
+            grid.innerHTML = formImages.map((src, idx) => `
+                <div class="relative rounded-xl overflow-hidden border ${idx === 0 ? 'border-2 border-burgundy ring-2 ring-goldBright/50' : 'border-goldAged/40'} bg-white h-24 group">
+                    <img src="${src}" alt="Foto ${idx + 1}" onerror="this.src='https://placehold.co/200x200/1B365D/D4AF37?text=Error+URL'" class="w-full h-full object-cover">
+                    ${idx === 0
+                        ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-burgundy text-goldBright text-[10px] font-bold shadow">Principal</span>`
+                        : `<button type="button" onclick="setFormMainImage(${idx})" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-marianBlue/90 hover:bg-marianBlue text-white text-[10px] font-semibold shadow">Hacer principal</button>`
+                    }
+                    <button type="button" onclick="removeFormImageAt(${idx})" title="Eliminar foto"
+                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-burgundy text-white text-[10px] flex items-center justify-center shadow">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function clearProductImage() {
+            formImages = [];
+            document.getElementById('prod-image-file').value = '';
+            document.getElementById('prod-image-url').value = '';
+            renderFormImagesPreview();
+        }
+
+        async function saveProductForm(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('prod-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const specs = document.getElementById('prod-specs').value.trim();
+            const price = parseInt(document.getElementById('prod-price').value) || 0;
+            const minQty = parseInt(document.getElementById('prod-min-qty').value) || 6;
+            const description = document.getElementById('prod-desc').value.trim();
+            const pendingUrl = document.getElementById('prod-image-url').value.trim();
+
+            if (pendingUrl) {
+                formImages.push(pendingUrl);
+                document.getElementById('prod-image-url').value = '';
+            }
+
+            const finalImages = [...formImages];
+            const primaryImage = finalImages[0] || '';
+
+            if (id) {
+                const idx = products.findIndex(p => p.id === id);
+                if (idx !== -1) {
+                    products[idx] = {
+                        ...products[idx],
+                        name,
+                        category,
+                        specs,
+                        price,
+                        minQty,
+                        description,
+                        image: primaryImage,
+                        images: finalImages
+                    };
+                    showToast('Producto actualizado correctamente.', 'success');
+                }
+            } else {
+                const newProduct = {
+                    id: 'prod-' + Date.now(),
+                    name,
+                    category,
+                    specs,
+                    price,
+                    minQty,
+                    image: primaryImage,
+                    images: finalImages,
+                    description
+                };
+                products.unshift(newProduct);
+                showToast('Nueva figura religiosa añadida al catálogo.', 'success');
+            }
+
+            saveProductsToStorage();
+            resetProductForm();
+            renderAdminProductsList();
+            renderCatalog();
+            await pushStateToGoogleSheets(true);
+        }
+
+        function editProductInAdmin(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            document.getElementById('prod-id').value = prod.id;
+            document.getElementById('prod-name').value = prod.name;
+            document.getElementById('prod-category').value = prod.category;
+            document.getElementById('prod-specs').value = prod.specs;
+            document.getElementById('prod-price').value = prod.price;
+            document.getElementById('prod-min-qty').value = prod.minQty;
+            document.getElementById('prod-desc').value = prod.description;
+
+            formImages = [...getProductImages(prod)];
+            document.getElementById('prod-image-url').value = '';
+            renderFormImagesPreview();
+
+            document.getElementById('form-product-title').textContent = 'Editando: ' + prod.name;
+            document.getElementById('btn-save-product-text').textContent = 'Actualizar y Sincronizar';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetProductForm() {
+            document.getElementById('product-form').reset();
+            document.getElementById('prod-id').value = '';
+            clearProductImage();
+            document.getElementById('form-product-title').textContent = 'Nueva Figura Religiosa';
+            document.getElementById('btn-save-product-text').textContent = 'Guardar y Sincronizar en Sheets';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        async function deleteProductInAdmin(productId) {
+            products = products.filter(p => p.id !== productId);
+            saveProductsToStorage();
+            renderAdminProductsList();
+            renderCatalog();
+            renderCart();
+            showToast('Producto eliminado del catálogo.', 'info');
+            await pushStateToGoogleSheets(true);
+        }
+
+        async function restoreDefaultCatalog() {
+            products = [...DEFAULT_PRODUCTS];
+            saveProductsToStorage();
+            renderAdminProductsList();
+            renderCatalog();
+            showToast('Catálogo inicial restaurado con los 6 ejemplos.', 'success');
+            await pushStateToGoogleSheets(true);
+        }
+
+        function renderAdminProductsList() {
+            const list = document.getElementById('admin-products-list');
+            document.getElementById('admin-prod-count').textContent = products.length;
+
+            list.innerHTML = products.map(p => {
+                const imgs = getProductImages(p);
+                const thumb = imgs[0] || '';
+                return `
+                <div class="bg-white p-3.5 rounded-xl border border-goldAged/25 flex items-center justify-between gap-3 shadow-xs">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-ivoryDark bg-marianBlue flex items-center justify-center text-goldBright relative">
+                            ${thumb ? `<img src="${thumb}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-cross"></i>`}
+                        </div>
+                        <div class="min-w-0">
+                            <h5 class="font-serif font-bold text-sm text-burgundy truncate">${p.name}</h5>
+                            <p class="text-xs text-charcoal/70 truncate">${p.category} • ${p.specs} • ${imgs.length} ${imgs.length === 1 ? 'foto' : 'fotos'}</p>
+                            <p class="text-xs font-bold text-marianBlue">${formatCOP(p.price)} <span class="font-normal text-charcoal/60">(Mín. ${p.minQty})</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="editProductInAdmin('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-marianBlue/10 hover:bg-marianBlue text-marianBlue hover:text-white text-xs font-semibold transition">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deleteProductInAdmin('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-burgundy/10 hover:bg-burgundy text-burgundy hover:text-white text-xs font-semibold transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        async function saveStoreSettings(e) {
+            e.preventDefault();
+            settings.appsScriptUrl = document.getElementById('cfg-apps-script-url').value.trim();
+            settings.storeName = document.getElementById('cfg-store-name').value.trim();
+            settings.whatsappNumber = document.getElementById('cfg-whatsapp-number').value.replace(/\D/g, '');
+            settings.welcomeMessage = document.getElementById('cfg-welcome-msg').value.trim();
+            settings.adminPin = document.getElementById('cfg-admin-pin').value.trim();
+            settings.waCartTemplate = document.getElementById('cfg-wa-cart-tpl').value;
+            settings.waSingleTemplate = document.getElementById('cfg-wa-single-tpl').value;
+            settings.waGeneralTemplate = document.getElementById('cfg-wa-general-tpl').value;
+
+            saveSettingsToStorage();
+            applySettingsToUI();
+            showToast('Configuración de tienda y WhatsApp guardada.', 'success');
+            await pushStateToGoogleSheets(true);
+        }
+
+        function exportStandaloneHTML() {
+            const docClone = document.documentElement.cloneNode(true);
+            
+            const adminModal = docClone.querySelector('#admin-panel-modal');
+            if (adminModal) { adminModal.classList.add('hidden'); adminModal.classList.remove('flex'); }
+            const toastContainer = docClone.querySelector('#toast-container');
+            if (toastContainer) toastContainer.innerHTML = '';
+
+            const scriptTag = docClone.querySelector('#app-data-script');
+            if (scriptTag) {
+                let code = scriptTag.innerHTML;
+                code = code.replace(/const DEFAULT_PRODUCTS = \[[\s\S]*?\];/, `const DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 4)};`);
+                code = code.replace(/const DEFAULT_SETTINGS = \{[\s\S]*?\};/, `const DEFAULT_SETTINGS = ${JSON.stringify(settings, null, 4)};`);
+                scriptTag.innerHTML = code;
+            }
+
+            const fullHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showToast('Archivo index.html descargado con todos tus datos y URL de Sheets incrustados.', 'success');
+        }
+
+        function exportCatalogJSON() {
+            const data = { settings, products };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'catalogo_religioso_respaldo.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado.', 'success');
+        }
+
+        function importCatalogJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.products)) {
+                        products = parsed.products.map(p => {
+                            const imgs = getProductImages(p);
+                            return { ...p, images: imgs, image: imgs[0] || '' };
+                        });
+                        saveProductsToStorage();
+                    }
+                    if (parsed.settings) {
+                        settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+                        saveSettingsToStorage();
+                        applySettingsToUI();
+                    }
+                    renderAdminProductsList();
+                    renderCatalog();
+                    showToast('Catálogo importado exitosamente desde JSON.', 'success');
+                    await pushStateToGoogleSheets(true);
+                } catch (err) {
+                    showToast('El archivo JSON no tiene un formato válido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-marianBlue text-white border-goldBright',
+                error: 'bg-burgundy text-white border-red-300',
+                info: 'bg-charcoal text-ivory border-goldAged'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-goldBright',
+                error: 'fa-circle-exclamation text-red-300',
+                info: 'fa-circle-info text-goldBright'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border ${colors[type]} text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type]} text-base shrink-0"></i>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
