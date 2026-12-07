@@ -453,7 +453,7 @@
                                 </div>
                             </div>
 
-                            <!-- Multiple Image Input: Local Upload (Sheets Optimized) + External URLs -->
+                            <!-- Multiple Image Input: External URLs + Local Upload -->
                             <div class="p-3 rounded-xl bg-ivoryDark/60 border border-goldAged/25 space-y-2.5">
                                 <div class="flex items-center justify-between">
                                     <label class="block text-xs font-bold text-burgundy">Fotografías del Producto (Galería)</label>
@@ -461,27 +461,23 @@
                                 </div>
                                 
                                 <div class="flex flex-col gap-2">
-                                    <input type="file" id="prod-image-file" accept="image/*" multiple onchange="handleLocalImageUpload(event)" class="hidden">
-                                    <button type="button" onclick="document.getElementById('prod-image-file').click()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-dashed border-goldAged cursor-pointer hover:bg-ivory transition text-xs font-bold text-burgundy shadow-xs">
-                                        <i class="fa-solid fa-camera text-goldAged text-sm"></i>
-                                        <span>Subir foto desde mi dispositivo</span>
-                                    </button>
-
                                     <div class="flex gap-1.5">
-                                        <input type="url" id="prod-image-url" placeholder="O pega enlace URL: https://i.postimg.cc/..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-goldAged/30 text-xs outline-none">
-                                        <button type="button" onclick="addImageFromUrlInput()" class="px-3 py-2 rounded-xl bg-marianBlue hover:bg-marianDark text-white text-xs font-semibold transition shrink-0">
-                                            + URL
+                                        <input type="url" id="prod-image-url" placeholder="Enlace Drive, Postimages o URL directa..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-goldAged/30 text-xs outline-none">
+                                        <button type="button" onclick="addImageFromUrlInput()" class="px-3 py-1.5 rounded-xl bg-marianBlue hover:bg-marianDark text-white text-xs font-semibold transition shrink-0">
+                                            + Añadir URL
                                         </button>
                                     </div>
-                                    <p class="text-[10px] text-charcoal/65 leading-tight">
-                                        Las fotos subidas desde tu dispositivo se optimizan automáticamente para guardarse directo en Google Sheets.
-                                    </p>
+                                    <label class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-dashed border-goldAged cursor-pointer hover:bg-ivory transition text-[11px] font-medium text-charcoal/80">
+                                        <i class="fa-solid fa-images text-goldAged"></i>
+                                        <span>O subir foto local desde dispositivo</span>
+                                        <input type="file" id="prod-image-file" accept="image/*" multiple onchange="handleLocalImageUpload(event)" class="hidden">
+                                    </label>
                                 </div>
 
                                 <!-- Multi-Image Gallery Preview & Main Selector -->
                                 <div id="image-preview-box" class="hidden mt-2 space-y-2">
                                     <div class="flex items-center justify-between text-[11px] text-charcoal/70">
-                                        <span>Haz clic en <strong>"Principal"</strong> para portada:</span>
+                                        <span>Selecciona cuál es la foto <strong>Principal</strong>:</span>
                                         <button type="button" onclick="clearProductImage()" class="text-burgundy underline font-semibold">Quitar todas</button>
                                     </div>
                                     <div id="prod-images-grid" class="grid grid-cols-3 gap-2"></div>
@@ -662,7 +658,7 @@
             general: `${WA_EMOJI.cross} Hola *{tienda}*, visité su catálogo web y deseo recibir asesoría sobre compras al por mayor de figuras religiosas.`
         };
 
-        // Default Initial Catalog (Fallback before Google Sheets loads)
+        // Default Initial Catalog (6 Productos de Ejemplo)
         const DEFAULT_PRODUCTS = [
             {
                 "id": "prod-1",
@@ -760,14 +756,46 @@
             'Ángeles'
         ];
 
+        // Normaliza cualquier URL de imagen (incluyendo Google Drive y Base64) y descarta nombres de archivo sueltos sin ruta válida
+        function normalizeImageUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return '';
+            const trimmed = rawUrl.trim();
+            if (!trimmed) return '';
+
+            // Data URL Base64 válida
+            if (trimmed.startsWith('data:image/')) {
+                return trimmed;
+            }
+
+            // Enlace compartido de Google Drive -> convertir a enlace directo de visualización
+            const driveMatch = trimmed.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=|uc\?export=view&id=)([a-zA-Z0-9_-]+)/);
+            if (driveMatch && driveMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+            }
+
+            // URL web http/https válida
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                return trimmed;
+            }
+
+            // Si en Google Sheets solo se guardó un nombre de archivo (ej: "foto.jpg") sin URL ni Base64, devolver vacío para mostrar el ícono elegante en lugar de imagen rota
+            return '';
+        }
+
         function getProductImages(product) {
+            let list = [];
             if (Array.isArray(product.images) && product.images.length > 0) {
-                return product.images.filter(Boolean);
+                list = product.images;
+            } else if (typeof product.images === 'string' && product.images.trim().startsWith('[')) {
+                try {
+                    list = JSON.parse(product.images);
+                } catch (e) {
+                    list = [];
+                }
+            } else if (product.image) {
+                list = [product.image];
             }
-            if (product.image) {
-                return [product.image];
-            }
-            return [];
+            return list.map(normalizeImageUrl).filter(Boolean);
         }
 
         function getPrimaryProductImage(product) {
@@ -796,19 +824,25 @@
                 const savedSettings = localStorage.getItem('arte_sacro_settings_v1');
                 const savedCart = localStorage.getItem('arte_sacro_cart_v1');
 
-                products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+                const parsedProds = savedProducts ? JSON.parse(savedProducts) : null;
+                products = (Array.isArray(parsedProds) && parsedProds.length > 0) ? parsedProds : [...DEFAULT_PRODUCTS];
                 products = products.map(p => {
                     const imgs = getProductImages(p);
                     return { ...p, images: imgs, image: imgs[0] || '' };
                 });
+
                 settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
                 if (!settings.appsScriptUrl && DEFAULT_SETTINGS.appsScriptUrl) {
                     settings.appsScriptUrl = DEFAULT_SETTINGS.appsScriptUrl;
+                }
+                if (!settings.adminPin) {
+                    settings.adminPin = DEFAULT_SETTINGS.adminPin;
                 }
                 cart = savedCart ? JSON.parse(savedCart) : [];
             } catch (e) {
                 console.error('Error loading localStorage:', e);
                 products = [...DEFAULT_PRODUCTS];
+                settings = { ...DEFAULT_SETTINGS };
             }
         }
 
@@ -841,7 +875,8 @@
                 const response = await fetch(url, { method: 'GET', redirect: 'follow' });
                 const data = await response.json();
 
-                if (Array.isArray(data.products)) {
+                // Solo reemplazar si Google Sheets trae productos reales; si viene vacío, mantener los ejemplos
+                if (Array.isArray(data.products) && data.products.length > 0) {
                     products = data.products.map(p => {
                         const imgs = getProductImages(p);
                         return { ...p, images: imgs, image: imgs[0] || '' };
@@ -851,10 +886,12 @@
 
                 if (data.settings && typeof data.settings === 'object') {
                     const preservedUrl = settings.appsScriptUrl;
+                    const preservedPin = settings.adminPin;
                     settings = {
                         ...settings,
                         ...data.settings,
-                        appsScriptUrl: data.settings.appsScriptUrl || preservedUrl
+                        appsScriptUrl: data.settings.appsScriptUrl || preservedUrl,
+                        adminPin: data.settings.adminPin ? String(data.settings.adminPin) : preservedPin
                     };
                     saveSettingsToStorage();
                     applySettingsToUI();
@@ -1192,13 +1229,12 @@
 
             const galleryHTML = imgs.length > 0
                 ? `<div class="space-y-2">
-                    <div class="w-full h-72 rounded-xl overflow-hidden border border-goldAged/30 bg-white">
-                        <img id="modal-main-image" src="${imgs[0]}" alt="${product.name}" class="w-full h-full object-cover">
+                    <div class="w-full min-h-[16rem] max-h-[65vh] rounded-xl overflow-hidden border border-goldAged/30 bg-ivoryDark/50 flex items-center justify-center p-2">
+                        <img id="modal-main-image" src="${imgs[0]}" alt="${product.name}" class="max-w-full max-h-[62vh] w-auto h-auto object-contain rounded-lg">
                     </div>
                     ${thumbsHTML}
                    </div>`
                 : `<div class="w-full h-72 rounded-xl overflow-hidden border border-goldAged/30">${getSacredPlaceholderSVG(product.category, product.name)}</div>`;
-
             document.getElementById('modal-body').innerHTML = `
                 <div>${galleryHTML}</div>
                 <div class="flex flex-col justify-between space-y-4">
@@ -1485,7 +1521,7 @@
         function verifyAdminPin(e) {
             e.preventDefault();
             const enteredPin = document.getElementById('admin-pin-input').value.trim();
-            if (enteredPin === settings.adminPin) {
+            if (enteredPin === String(settings.adminPin || '2605')) {
                 closeAdminAuthModal();
                 openAdminPanel();
                 showToast('Bienvenido al Panel de Desarrollador / Administrador.', 'success');
@@ -1539,7 +1575,7 @@
             activeBtn.classList.remove('text-charcoal/70');
         }
 
-        // Optimized Image Upload compatible with Google Sheets (50,000 char cell limit)
+        // Subida local comprimida automáticamente (< 42.000 caracteres) para que Google Sheets guarde la imagen real y no solo el nombre
         function handleLocalImageUpload(event) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
@@ -1568,16 +1604,13 @@
                         } while (compressedDataUrl.length > 44000 && quality > 0.3);
 
                         if (compressedDataUrl.length > 48000) {
-                            showToast('La imagen es muy pesada para Google Sheets. Usa una más liviana o pega un enlace URL.', 'error');
+                            showToast('La foto supera el límite de Google Sheets. Usa una más liviana o pega un enlace de Google Drive / Postimages.', 'error');
                             return;
                         }
 
                         formImages.push(compressedDataUrl);
                         renderFormImagesPreview();
-                        showToast('Foto cargada y optimizada correctamente.', 'success');
-                    };
-                    img.onerror = function() {
-                        showToast('No se pudo procesar el archivo de imagen.', 'error');
+                        showToast('Foto cargada y optimizada para Google Sheets.', 'success');
                     };
                     img.src = e.target.result;
                 };
@@ -1589,12 +1622,12 @@
 
         function addImageFromUrlInput() {
             const urlInput = document.getElementById('prod-image-url');
-            const url = urlInput.value.trim();
-            if (!url) {
-                showToast('Pega primero una URL válida de imagen.', 'info');
+            const normalized = normalizeImageUrl(urlInput.value);
+            if (!normalized) {
+                showToast('Pega una URL válida (Google Drive, Postimages o enlace directo http/https).', 'info');
                 return;
             }
-            formImages.push(url);
+            formImages.push(normalized);
             urlInput.value = '';
             renderFormImagesPreview();
         }
@@ -1627,7 +1660,7 @@
             box.classList.remove('hidden');
             grid.innerHTML = formImages.map((src, idx) => `
                 <div class="relative rounded-xl overflow-hidden border ${idx === 0 ? 'border-2 border-burgundy ring-2 ring-goldBright/50' : 'border-goldAged/40'} bg-white h-24 group">
-                    <img src="${src}" alt="Foto ${idx + 1}" onerror="this.src='https://placehold.co/200x200/1B365D/D4AF37?text=Error+URL'" class="w-full h-full object-cover">
+                    <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover">
                     ${idx === 0
                         ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-burgundy text-goldBright text-[10px] font-bold shadow">Principal</span>`
                         : `<button type="button" onclick="setFormMainImage(${idx})" class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-marianBlue/90 hover:bg-marianBlue text-white text-[10px] font-semibold shadow">Hacer principal</button>`
@@ -1657,14 +1690,14 @@
             const price = parseInt(document.getElementById('prod-price').value) || 0;
             const minQty = parseInt(document.getElementById('prod-min-qty').value) || 6;
             const description = document.getElementById('prod-desc').value.trim();
-            const pendingUrl = document.getElementById('prod-image-url').value.trim();
+            const pendingUrl = normalizeImageUrl(document.getElementById('prod-image-url').value);
 
             if (pendingUrl) {
                 formImages.push(pendingUrl);
                 document.getElementById('prod-image-url').value = '';
             }
 
-            const finalImages = [...formImages];
+            const finalImages = formImages.map(normalizeImageUrl).filter(Boolean);
             const primaryImage = finalImages[0] || '';
 
             if (id) {
